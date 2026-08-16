@@ -53,14 +53,14 @@ document.addEventListener("mousemove", function (event) {
 });
 
 var cursorCanvas = document.createElement("canvas");
-document.body.appendChild(canvas);
-cursorcursorCanvas.width = window.innerWidth;
-cursorcursorCanvas.height = window.innerHeight;
-cursorcursorCanvas.style.position = "fixed";
-cursorcursorCanvas.style.left = "0px";
-cursorcursorCanvas.style.top = "0px";
-cursorcursorCanvas.style.pointerEvents = "none";
-cursorcursorCanvas.style.zIndex = "9999";
+document.body.appendChild(cursorCanvas);
+cursorCanvas.width = window.innerWidth;
+cursorCanvas.height = window.innerHeight;
+cursorCanvas.style.position = "fixed";
+cursorCanvas.style.left = "0px";
+cursorCanvas.style.top = "0px";
+cursorCanvas.style.pointerEvents = "none";
+cursorCanvas.style.zIndex = "9999";
 
 function sizeCursorCanvas() {
     cursorCanvas.width = window.innerWidth;
@@ -350,11 +350,11 @@ class Creature {
 
 cursorCtx.strokeStyle = "rgba(0, 247, 255, 0.85)";
 cursorCtx.lineWidth = 1.5;
-var legNum = Math.floor(1 + Math.random() * 12);
+var legNum = Math.floor(1 + Math.random() * 4);
 setupLizard(
     8 / Math.sqrt(legNum),
     legNum,
-    Math.floor(4 + Math.random() * legNum * 8)
+    Math.floor(4 + Math.random() * legNum * 3)
 );
 
 function setupLizard(size, legs, tail) {
@@ -373,11 +373,11 @@ function setupLizard(size, legs, tail) {
         0.3
     );
     var spinal = critter;
-    for (var i = 0; i < 6; i++) {
+    for (var i = 0; i < 3; i++) {
         spinal = new Segment(spinal, s * 4, 0, 3.1415 * 2 / 3, 1.1);
         for (var ii = -1; ii <= 1; ii += 2) {
             var node = new Segment(spinal, s * 3, ii, 0.1, 2);
-            for (var iii = 0; iii < 3; iii++) {
+            for (var iii = 0; iii < 2; iii++) {
                 node = new Segment(node, s * 0.1, -ii * 0.1, 0.1, 2);
             }
         }
@@ -385,11 +385,11 @@ function setupLizard(size, legs, tail) {
 
     for (var i = 0; i < legs; i++) {
         if (i > 0) {
-            for (var ii = 0; ii < 6; ii++) {
+            for (var ii = 0; ii < 2; ii++) {
                 spinal = new Segment(spinal, s * 4, 0, 1.571, 1.5);
                 for (var iii = -1; iii <= 1; iii += 2) {
                     var node = new Segment(spinal, s * 3, iii * 1.571, 0.1, 1.5);
-                    for (var iv = 0; iv < 3; iv++) {
+                    for (var iv = 0; iv < 2; iv++) {
                         node = new Segment(node, s * 3, -iii * 0.3, 0.1, 2);
                     }
                 }
@@ -402,10 +402,10 @@ function setupLizard(size, legs, tail) {
             node = new Segment(node, s * 16, ii * 1.571, 3.1415, 2);
             for (
                 var iii = 0;
-                iii < 4;
+                iii < 2;
                 iii++
             ) {
-                new Segment(node, s * 4, (iii / 3 - 0.5) * 1.571, 0.1, 4);
+                new Segment(node, s * 4, (iii / 1 - 0.5) * 1.571, 0.1, 4);
             }
             new LegSystem(node, 3, s * 12, critter, 4);
         }
@@ -415,15 +415,17 @@ function setupLizard(size, legs, tail) {
         spinal = new Segment(spinal, s * 4, 0, 3.1415 * 2 / 3, 1.1);
         for (var ii = -1; ii <= 1; ii += 2) {
             var node = new Segment(spinal, s * 3, ii, 0.1, 2);
-            for (var iii = 0; iii < 3; iii++) {
+            for (var iii = 0; iii < 2; iii++) {
                 node = new Segment(node, s * 3 * (tail - i) / tail, -ii * 0.1, 0.1, 2);
             }
         }
     }
-    setInterval(function () {
+    function loop() {
         cursorCtx.clearRect(0, 0, cursorCanvas.width, cursorCanvas.height);
         critter.follow(Input.mouse.x, Input.mouse.y);
-    }, 33);
+        requestAnimationFrame(loop);
+    }
+    loop();
 }
 
 function setupSimple() {
@@ -444,10 +446,12 @@ function setupSimple() {
     for (var i = 0; i < 128; i++) {
         var node = new Segment(node, 8, 0, 3.14159 / 2, 1);
     }
-    setInterval(function () {
+    function loop() {
         cursorCtx.clearRect(0, 0, cursorCanvas.width, cursorCanvas.height);
         critter.follow(Input.mouse.x, Input.mouse.y);
-    }, 33);
+        requestAnimationFrame(loop);
+    }
+    loop();
 }
 
 function setupTentacle() {
@@ -536,8 +540,10 @@ function setupTestSquid(size, legs) {
         }
         var leg = new LegSystem(node, jointNum, size * 30, critter);
     }
-    setInterval(function () {
+    function loop() {
         cursorCtx.clearRect(0, 0, cursorCanvas.width, cursorCanvas.height);
         critter.follow(Input.mouse.x, Input.mouse.y);
-    }, 33);
+        requestAnimationFrame(loop);
+    }
+    loop();
 }

@@ -6,16 +6,14 @@
 
 //================ LOADER =================
 
-window.addEventListener("load",()=>{
+const loader = document.getElementById("loader");
 
-    const loader=document.getElementById("loader");
-
-    setTimeout(()=>{
-
-        loader.style.display="none";
-
-    },1500);
-
+window.addEventListener("load", () => {
+  if (loader) {
+    setTimeout(() => {
+      loader.style.display = "none";
+    }, 800);
+  }
 });
 
 
@@ -210,7 +208,7 @@ Math.PI*2
 
 ctx.fillStyle="#00f7ff";
 
-ctx.shadowBlur=20;
+  ctx.shadowBlur=10;
 
 ctx.shadowColor="#00f7ff";
 
@@ -223,7 +221,7 @@ ctx.fill();
 
 
 
-for(let i=0;i<120;i++){
+for(let i=0;i<80;i++){
 
 particles.push(new Particle());
 
@@ -355,34 +353,26 @@ updateCounter();
 const sections=document.querySelectorAll("section");
 
 
-window.addEventListener("scroll",()=>{
-
-
-sections.forEach(section=>{
-
-
-let top=
-window.innerHeight*.8;
-
-
-let position=
-section.getBoundingClientRect().top;
-
-
-
-if(position<top){
-
-section.style.opacity=1;
-
-section.style.transform="translateY(0)";
-
+function revealSections(){
+  sections.forEach(section=>{
+    let top=window.innerHeight*.8;
+    let position=section.getBoundingClientRect().top;
+    if(position<top){
+      section.style.opacity=1;
+      section.style.transform="translateY(0)";
+    }
+  });
 }
 
-
-
-});
-
-
+let scrollTicking = false;
+window.addEventListener("scroll",()=>{
+  if (!scrollTicking) {
+    scrollTicking = true;
+    requestAnimationFrame(() => {
+      revealSections();
+      scrollTicking = false;
+    });
+  }
 });
 
 
@@ -398,6 +388,9 @@ section.style.transition="1s";
 
 
 });
+
+
+revealSections();
 
 
 

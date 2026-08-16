@@ -36,7 +36,7 @@ const prepend = (use, i) => {
     screen.prepend(elem);
 };
 
-const N = 40;
+const N = 25;
 
 const elems = [];
 for (let i = 0; i < N; i++) elems[i] = { use: null, x: width / 2, y: 0 };
@@ -65,12 +65,9 @@ const run = () => {
         e.x += (ep.x - e.x + (Math.cos(a) * (100 - i)) / 5) / 4;
         e.y += (ep.y - e.y + (Math.sin(a) * (100 - i)) / 5) / 4;
         const s = (162 + 4 * (1 - i)) / 50;
-        e.use.setAttributeNS(
-            null,
+        e.use.setAttribute(
             "transform",
-            `translate(${(ep.x + e.x) / 2},${(ep.y + e.y) / 2}) rotate(${
-                (180 / Math.PI) * a
-            }) translate(${0},${0}) scale(${s},${s})`
+            `translate(${(ep.x + e.x) / 2},${(ep.y + e.y) / 2}) rotate(${(180 / Math.PI) * a}) scale(${s},${s})`
         );
     }
     if (rad < radm) rad++;
