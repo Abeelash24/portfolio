@@ -1,0 +1,8 @@
+node_modules/
+.wrangler/
+.dev.vars
+backup_original/
+Untitled-1.log
+desktop.ini
+*.sqlite
+*.db

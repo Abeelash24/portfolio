@@ -1,59 +1,75 @@
-# Portfolio
+# Abeelash R Portfolio & Cloudflare CMS
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.19.
+Personal portfolio website preserved with its original HTML/CSS/JS neon design, animations (SVG dragon, canvas particles, typing effect, scroll reveal), and upgraded with a full **Cloudflare Workers + D1 + R2** Admin Management System.
 
-## Development server
+## Architecture
 
-To start a local development server, run:
+- **Public Portfolio (`/`)**: Preserved `index.html`, `style.css`, `script.js`, `dragon.js`, `login.html`, and existing assets. Dynamically hydrates published content from `GET /api/portfolio` with automatic fallback to static HTML.
+- **Worker Backend (`src/index.js`)**: Modular REST API, server-side authentication, CSRF protection, rate limiting, and asset/media routing.
+- **Database (`migrations/`)**: Cloudflare D1 (`admin_users`, `admin_sessions`, `login_rate_limits`, `profile`, `education`, `skills`, `projects`, `certificates`, `experience`, `social_links`, `site_settings`, `media`, `portfolio_drafts`, `content_versions`).
+- **Media Storage (`R2`)**: Uploaded images (`JPG`, `JPEG`, `PNG`, `WebP`) and `PDF`s stored in Cloudflare R2 and served at `/media/*`.
+- **Admin Dashboard (`/admin` & `/admin/login`)**: Protected CMS for managing all sections, uploading media, previewing drafts at `/preview`, publishing snapshots, and restoring historical versions.
 
-```bash
-ng serve
-```
+## Local Development & Testing
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+1. **Install dependencies:**
+   ```bash
+   npm install
+   ```
 
-## Code scaffolding
+2. **Apply D1 migrations locally:**
+   ```bash
+   npm run db:migrate:local
+   ```
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+3. **Run automated test suite:**
+   ```bash
+   npm test
+   ```
 
-```bash
-ng generate component component-name
-```
+4. **Start local Cloudflare Worker dev server:**
+   ```bash
+   npm run dev:local
+   ```
+   - Public site: `http://localhost:8787/`
+   - Admin login & initial setup: `http://localhost:8787/admin/login`
+   - Admin dashboard: `http://localhost:8787/admin`
+   - Live draft preview: `http://localhost:8787/preview`
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+## Initial Admin Setup
 
-```bash
-ng generate --help
-```
+1. Open `/admin/login` when `admin_users` is empty to create your first administrator account.
+2. *(Optional Hardening)* Set `ADMIN_SETUP_TOKEN` as a Cloudflare Worker secret so initial setup requires that token:
+   ```bash
+   npx wrangler secret put ADMIN_SETUP_TOKEN
+   ```
 
-## Building
+## Cloudflare Production & Staging Setup (Manual Approval Required)
 
-To build the project run:
+> **Safety Note:** Never commit secrets or real database IDs if private. Test in staging before deploying to production.
 
-```bash
-ng build
-```
+1. **Create D1 Databases:**
+   ```bash
+   npx wrangler d1 create portfolio-db-staging
+   npx wrangler d1 create portfolio-db
+   ```
+   Copy the returned `database_id` values into `wrangler.toml`.
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+2. **Create R2 Buckets:**
+   ```bash
+   npx wrangler r2 bucket create portfolio-media-staging
+   npx wrangler r2 bucket create portfolio-media
+   ```
 
-## Running unit tests
+3. **Apply Remote Migrations:**
+   ```bash
+   npm run db:migrate:staging
+   npm run db:migrate:prod
+   ```
 
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+4. **Deploy:**
+   ```bash
+   npm run deploy:staging
+   # After verifying staging:
+   npm run deploy:prod
+   ```
